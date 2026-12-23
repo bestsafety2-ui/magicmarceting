@@ -1,8 +1,8 @@
 // Magic MARCeting service worker
 // Network-first: always tries to load the latest version, uses the saved copy only when offline.
 // Never touches searches or outside websites.
-const CACHE = 'magic-marceting-v4';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE = 'magic-marceting-v5';
+const ASSETS = ['/', '/index.html', '/manifest.json', '/icons/mm-icon-192.png', '/icons/mm-icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}));
