@@ -474,6 +474,26 @@
   .modal-btns .btn-search { flex: 1; padding: 13px; margin-top: 0; font-size: 12.5px; }
   .modal-btns .btn-secondary { flex: 1; padding: 13px; text-align: center; font-size: 12px; }
 
+
+  /* OUTREACH STUDIO */
+  .tabs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; overflow: visible; margin: 0 0 12px; padding: 4px; }
+  .tabs-grid .tab { text-align: center; padding: 9px 6px; }
+  .modal-ind { font-family: 'Cinzel', serif; font-size: 9.5px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--gold-deep); margin: -10px 0 12px; }
+  .msg-edit { width: 100%; display: block; resize: vertical; font-family: 'EB Garamond', Georgia, serif; white-space: pre-wrap; min-height: 0; }
+  .msg-edit:focus { outline: none; border-color: var(--gold); }
+  #msgBody { min-height: 230px; margin-bottom: 8px; }
+  .channel-hint { font-size: 14px; color: var(--gold-deep); font-style: italic; margin: 0 0 12px; line-height: 1.4; }
+  .modal-btns-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .modal-btns-grid .btn-search { grid-column: 1 / -1; }
+  .modal-btns-grid .mark-btn { grid-column: 1 / -1; }
+  .badge-contacted { background: rgba(80,110,140,0.08); color: #4d6276; border: 1px solid rgba(80,110,140,0.35); }
+  .studio-sec { border-top: 1px solid var(--line); padding: 16px 0 6px; margin-top: 6px; }
+  .studio-h { font-family: 'Cinzel', serif; font-weight: 700; font-size: 13px; letter-spacing: 1.6px; color: var(--ink); margin-bottom: 10px; text-transform: uppercase; }
+  .studio-note { font-size: 14px; color: var(--ink-soft); margin: -4px 0 10px; line-height: 1.4; }
+  .studio .modal-btns { margin: 4px 0 8px; }
+  .studio-preview { font-size: 15px; min-height: 120px; }
+  .studio .btn-search { margin-top: 4px; }
+
   /* BOTTOM NAV */
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0;
@@ -821,7 +841,7 @@
       <div><div class="results-title">Lead Results</div><div class="src-status" id="srcStatus"></div></div>
       <div class="results-actions">
         <button class="btn-secondary metal" onclick="exportCSV()">↓ CSV</button>
-        <button class="btn-secondary metal" onclick="massOutreach()"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg> Blast</button>
+        <button class="btn-secondary metal" onclick="openStudio()"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg> Studio</button>
       </div>
     </div>
     <div id="resultsBody">
@@ -849,27 +869,86 @@
   <button class="nav-btn" onclick="exportCSV()">
     <span class="ico metal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span>Export
   </button>
-  <button class="nav-btn" onclick="massOutreach()">
+  <button class="nav-btn" onclick="openStudio()">
     <span class="ico metal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg></span>Outreach
   </button>
 </div>
 
-<!-- OUTREACH MODAL (slides up from bottom) -->
+<!-- OUTREACH SHEET (slides up from bottom) -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
     <div class="modal-handle"></div>
     <button class="modal-close metal" onclick="closeModal()" aria-label="Close">✕</button>
-    <div class="modal-title">Outreach Message</div>
+    <div class="modal-title">Reach Out</div>
     <div class="modal-biz" id="modalBizName"></div>
-    <div class="tabs">
-      <button class="tab metal active" onclick="switchTab('dm', this)">Instagram DM</button>
-      <button class="tab metal" onclick="switchTab('email', this)">Email</button>
-      <button class="tab metal" onclick="switchTab('text', this)">Text / SMS</button>
+    <div class="modal-ind" id="modalIndustry"></div>
+    <div class="tabs tabs-grid" id="channelTabs"></div>
+    <div id="subjectWrap" class="field-group"><label for="msgSubject">Subject</label><input type="text" id="msgSubject"></div>
+    <textarea class="message-box msg-edit" id="msgBody" rows="11" aria-label="Message (tap to tweak before sending)"></textarea>
+    <div class="channel-hint" id="channelHint"></div>
+    <div class="modal-btns modal-btns-grid">
+      <button class="btn-search metal" id="shareBtn" onclick="shareWithGif(this)">✦ Send with GIF</button>
+      <button class="btn-search metal" id="fancyBtn" onclick="copyFancyEmail(this)">✦ Copy Fancy Email</button>
+      <button class="btn-secondary metal" id="openBtn" onclick="openChannel(this)">Open</button>
+      <button class="btn-secondary metal" onclick="copyMessage(this)">Copy Text</button>
+      <button class="btn-secondary metal" id="previewBtn" onclick="previewFancyEmail()" style="display:none">Preview Email</button>
+      <button class="btn-secondary metal mark-btn" onclick="markSent()">Mark Contacted ✓</button>
     </div>
-    <div class="message-box" id="messageBox"></div>
-    <div class="modal-btns">
-      <button class="btn-secondary metal" onclick="copyMessage(this)">Copy</button>
-      <button class="btn-search metal" onclick="markSent()">Mark Sent ✓</button>
+  </div>
+</div>
+
+<!-- OUTREACH STUDIO (settings + templates) -->
+<div class="modal-overlay" id="studioOverlay">
+  <div class="modal studio">
+    <div class="modal-handle"></div>
+    <button class="modal-close metal" onclick="closeStudio()" aria-label="Close">✕</button>
+    <div class="modal-title">Outreach Studio</div>
+    <div class="modal-biz">Your info, links and message templates</div>
+
+    <div class="studio-sec">
+      <div class="studio-h">Your Info</div>
+      <div class="two-col">
+        <div class="field-group"><label for="st_name">Your Name</label><input id="st_name" type="text"></div>
+        <div class="field-group"><label for="st_company">Business Name</label><input id="st_company" type="text"></div>
+        <div class="field-group"><label for="st_phone">Your Phone</label><input id="st_phone" type="tel" placeholder="Shows in email signature"></div>
+        <div class="field-group"><label for="st_email">Your Email</label><input id="st_email" type="email"></div>
+      </div>
+      <div class="field-group"><label for="st_address">Mailing Address (required for emails)</label><input id="st_address" type="text" placeholder="Street or PO Box, City, State ZIP"></div>
+      <div class="field-group"><label for="st_website">Website Link</label><input id="st_website" type="url"></div>
+      <div class="field-group"><label for="st_video">Video Link</label><input id="st_video" type="url"></div>
+      <div class="field-group"><label for="st_media">What "Send with GIF" attaches</label>
+        <select id="st_media"><option value="small">Small GIF (best for texts)</option><option value="sharp">Sharp GIF (iMessage, Instagram, Facebook)</option><option value="video">Video clip (best quality on iPhones)</option></select></div>
+      <button class="btn-search metal" onclick="saveSettings(this)">Save My Info</button>
+    </div>
+
+    <div class="studio-sec">
+      <div class="studio-h">Message Templates</div>
+      <p class="studio-note">Use {business} {city} {industry} {hook} {perks} {name} {company} {website} {video} {phone} {date}. They fill in by themselves.</p>
+      <div class="field-group"><label for="st_channel">Channel</label>
+        <select id="st_channel" onchange="studioLoadTemplate()"><option value="text">Text</option><option value="instagram">Instagram DM</option><option value="facebook">Facebook</option><option value="linkedin">LinkedIn</option><option value="email">Email</option><option value="followup">Follow-Up</option></select></div>
+      <div class="field-group" id="st_subjectWrap"><label for="st_subject">Email Subject</label><input id="st_subject" type="text" oninput="studioPreview()"></div>
+      <textarea class="message-box msg-edit" id="st_template" rows="10" oninput="studioPreview()"></textarea>
+      <div class="modal-btns"><button class="btn-search metal" onclick="saveTemplate(this)">Save Template</button><button class="btn-secondary metal" onclick="resetTemplate(this)">Reset</button></div>
+    </div>
+
+    <div class="studio-sec">
+      <div class="studio-h">Industry Lines</div>
+      <p class="studio-note">The {hook} and {perks} for each kind of business.</p>
+      <div class="field-group"><label for="st_industry">Industry</label><select id="st_industry" onchange="studioLoadIndustry()"></select></div>
+      <div class="field-group"><label for="st_hook">Hook</label><textarea class="message-box msg-edit" id="st_hook" rows="3" oninput="studioPreview()"></textarea></div>
+      <div class="field-group"><label for="st_perks">Perks (one per line)</label><textarea class="message-box msg-edit" id="st_perks" rows="4"></textarea></div>
+      <div class="modal-btns"><button class="btn-search metal" onclick="saveIndustry(this)">Save Industry</button><button class="btn-secondary metal" onclick="resetIndustry(this)">Reset</button></div>
+    </div>
+
+    <div class="studio-sec">
+      <div class="studio-h">Preview</div>
+      <div class="message-box studio-preview" id="st_preview"></div>
+    </div>
+
+    <div class="studio-sec">
+      <div class="studio-h">Contacted List</div>
+      <p class="studio-note"><b id="studioCount">0</b> businesses marked contacted on this device.</p>
+      <button class="btn-secondary metal" onclick="clearContacted(this)">Clear List</button>
     </div>
   </div>
 </div>
@@ -883,7 +962,6 @@ if ('serviceWorker' in navigator) {
 let leads = [];
 let currentBiz = null;
 let currentTab = 'dm';
-let emailsSent = 0;
 let deferredPrompt = null;
 
 const ICONS = {
@@ -919,12 +997,6 @@ try { localStorage.removeItem('mm_api_key'); } catch(e) {}
 document.getElementById('cityInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); runSearch(); }
 });
-
-const MESSAGES = {
-  dm: (name, city) => `Hey ${name}! 👋\n\nI was browsing local businesses in ${city} and noticed you don't have a website yet — I think that's a huge opportunity for you.\n\nI'm Marc with Magic MARCeting. I build clean, professional websites fast and affordable — most done within 48–72 hours.\n\nA website helps you get found on Google, take bookings, and look more legit to new customers. 💯\n\nWould you be open to a quick chat? No pressure at all!`,
-  email: (name, city) => `Subject: Your Business Deserves a Professional Website\n\nHi ${name},\n\nI came across your business in ${city} and noticed you may not have a website yet.\n\nI'm Marc — founder of Magic MARCeting, specializing in fast, affordable websites for small businesses.\n\n✅ Professional website — ready in 48–72 hours\n✅ Mobile-friendly & SEO optimized\n✅ Starting at just $299\n\nYour competitors are online. Let's make sure you are too.\n\nReply or call/text me for a free 15-min call.\n\nBest,\nMarc\nMagic MARCeting`,
-  text: (name) => `Hey ${name}, this is Marc from Magic MARCeting! I noticed your business doesn't have a website. I build pro sites fast — most ready in 48hrs, starting at $299. Want a free quote? 🙌`
-};
 
 function emptyState(icon, title, sub) {
   return `<div class="empty-state"><div class="empty-icon">${ICONS[icon]}</div>
@@ -1030,11 +1102,12 @@ function renderResults() {
           ${!l.hasWebsite
             ? (l.socialOnly ? `<span class="badge badge-social">Social Only</span>` : `<span class="badge badge-no-site">No Site</span>`) + `<span class="badge badge-hot">✦ Hot</span>`
             : `<span class="badge badge-has-site">${l.chain && !l.website ? 'Chain' : '✓ Has Site'}</span>`}
+          ${contactedBadge(l)}
         </div>
       </div>
       <div class="lead-details">
         <div class="lead-info">${phone}${addr}${site}${email}${rating}</div>
-        ${!l.hasWebsite ? `<button class="btn-outreach metal" onclick="openModal(${i})">Reach Out</button>` : ''}
+        ${!l.hasWebsite ? `<button class="btn-outreach metal" onclick="openModal(${i})">${contacted()[leadKey(l)] ? 'Follow Up' : 'Reach Out'}</button>` : ''}
       </div>
       ${!l.hasWebsite ? contactRow(l) : ''}
       ${foundOn}
@@ -1054,7 +1127,7 @@ function showSources(src) {
 // One-tap contact buttons for each hot lead
 function contactRow(l) {
   const d = l.phone && l.phone !== 'N/A' ? l.phone.replace(/[^\d+]/g, '') : '';
-  const text = `Hi ${l.name}! This is Marc with Magic MARCeting. I build websites for local businesses and noticed you don't have one yet. I'd love to show you a free homepage I can make for you. Interested?`;
+  const text = fill(templates().text, l);
   const ig = l.instagram
     ? (/^https?:/i.test(l.instagram) ? l.instagram : `https://www.instagram.com/${l.instagram.replace(/^@/, '')}`)
     : `https://www.google.com/search?q=${encodeURIComponent(l.name + ' ' + l.city + ' instagram')}`;
@@ -1068,44 +1141,15 @@ function contactRow(l) {
   </div>`;
 }
 
-function openModal(i) {
-  currentBiz = leads[i];
-  currentTab = 'dm';
-  document.getElementById('modalBizName').textContent = `${currentBiz.name} · ${currentBiz.city}`;
-  updateModalMessage();
-  document.querySelectorAll('.tab').forEach((t, idx) => t.classList.toggle('active', idx === 0));
-  document.getElementById('modalOverlay').classList.add('active');
-  document.body.style.overflow = 'hidden';
-}
 
-function updateModalMessage() {
-  document.getElementById('messageBox').textContent = MESSAGES[currentTab](currentBiz.name, currentBiz.city);
-}
 
-function switchTab(tab, el) {
-  currentTab = tab;
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  updateModalMessage();
-}
 
 function closeModal() {
   document.getElementById('modalOverlay').classList.remove('active');
   document.body.style.overflow = '';
 }
 
-function copyMessage(btn) {
-  navigator.clipboard.writeText(document.getElementById('messageBox').textContent).then(() => {
-    btn.textContent = '✓ Copied';
-    setTimeout(() => btn.textContent = 'Copy', 1500);
-  });
-}
 
-function markSent() {
-  emailsSent++;
-  document.getElementById('statEmails').textContent = emailsSent;
-  closeModal();
-}
 
 function exportCSV() {
   if (!leads.length) { alert('No leads to export yet.'); return; }
@@ -1120,11 +1164,401 @@ function exportCSV() {
   a.click();
 }
 
-function massOutreach() {
-  const n = leads.filter(l => !l.hasWebsite).length;
-  if (!n) { alert('Run a search first to find leads.'); return; }
-  alert(`Mass Outreach Ready!\n\n${n} businesses have no website.\n\nStep 1: Export CSV\nStep 2: Import into GMass or Mailmeteor (free Chrome extensions)\nStep 3: Send personalized emails to all ${n} leads at once! 🚀`);
+
+// ================================================================
+// OUTREACH STUDIO — industry templates, one-tap send, GIF share,
+// fancy email, contacted tracking. Everything saves on this device.
+// ================================================================
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+const DEFAULT_SETTINGS = {
+  name: 'Marc',
+  company: 'Magic MARCeting',
+  phone: '',
+  email: '',
+  website: 'https://magicmarceting.com',
+  video: 'https://youtu.be/LVQvmc4WnYw',
+  address: '',
+  media: 'small'   // small GIF | sharp GIF | video clip
+};
+function settings() { return Object.assign({}, DEFAULT_SETTINGS, LS.get('mm_settings', {})); }
+
+const MEDIA = {
+  small: { file: '/media/jet-small.gif', type: 'image/gif', name: 'Magic-MARCeting.gif', label: 'Small GIF (texts)' },
+  sharp: { file: '/media/jet-sharp.gif', type: 'image/gif', name: 'Magic-MARCeting.gif', label: 'Sharp GIF (iMessage, DMs)' },
+  video: { file: '/media/jet.mp4', type: 'video/mp4', name: 'Magic-MARCeting.mp4', label: 'Video clip (iPhones)' }
+};
+
+// Industry lines: the hook and the three things a site does for them
+const DEFAULT_INDUSTRIES = {
+  'restaurant': { plural: 'restaurants', hook: 'Most people check a restaurant online before they ever walk in: the menu, the photos, the hours.', perks: ['Your full menu, photos and hours in one place', 'Online ordering and reservation buttons', 'Shows up when people search "food near me"'] },
+  'bakery': { plural: 'bakeries', hook: "When someone's craving something sweet, they search their phone first, and they order from whoever looks the best.", perks: ['A mouthwatering gallery of your best work', 'Custom cake and pre-order request form', 'Holiday and special-order announcements'] },
+  'food truck': { plural: 'food trucks', hook: "Your fans all want to know one thing: where's the truck today?", perks: ['Live schedule and location page', 'Menu with photos', 'Catering and private-event booking form'] },
+  'salon': { plural: 'salons and barbershops', hook: 'Clients pick a new stylist by scrolling photos and booking online, usually late at night.', perks: ['24/7 online booking', 'A portfolio of your best cuts and styles', 'Service menu with prices'] },
+  'nail salon': { plural: 'nail salons', hook: 'Nail clients shop with their eyes. The best photos win the appointment.', perks: ['A nail-art gallery that sells for you', 'Online booking', 'Service and price menu'] },
+  'tattoo': { plural: 'tattoo shops', hook: 'People choose a tattoo artist by their portfolio, and a website shows it off way better than a feed.', perks: ['A portfolio page for every artist', 'Consultation and deposit request form', 'An aftercare page clients come back to'] },
+  'gym': { plural: 'gyms', hook: 'When people decide to get in shape, they look up gyms that night, and they join the one that looks legit.', perks: ['Class schedule and membership pricing', 'Free-trial sign-up form', 'Trainer bios and transformation stories'] },
+  'contractor': { plural: 'contractors', hook: "Homeowners won't call a contractor they can't look up. They want to see your work first.", perks: ['Before-and-after project gallery', 'Free estimate request form', 'Reviews and licensing front and center'] },
+  'plumber': { plural: 'plumbers', hook: 'When a pipe bursts, people grab their phone and call the first plumber who looks trustworthy.', perks: ['A big tap-to-call button for emergencies', 'Service area and services list', 'Reviews that build instant trust'] },
+  'landscaping': { plural: 'landscaping companies', hook: 'Your work is beautiful. A website lets homeowners actually see it before they call.', perks: ['Project photo gallery', 'Free quote form', 'Seasonal services and maintenance plans'] },
+  'cleaning service': { plural: 'cleaning companies', hook: 'People hire cleaners they can trust in their home, and trust starts with how you look online.', perks: ['Instant quote request form', 'Services and pricing', 'Reviews and background-check info'] },
+  'auto repair': { plural: 'auto shops', hook: 'Drivers search for a shop they can trust the second that check-engine light comes on.', perks: ['Tap-to-call and appointment requests', 'Services and specialties', 'Reviews and warranty info'] },
+  'realtor': { plural: 'real estate agents', hook: 'Buyers and sellers look an agent up online before they ever call back.', perks: ['A personal brand page with your listings', 'Home-value request form to capture sellers', 'Testimonials and sold-home showcase'] },
+  'retail': { plural: 'boutiques', hook: 'Shoppers want to see what you carry before they make the trip, or buy it online tonight.', perks: ['Product showcase or online shop', 'New arrivals and sales section', 'Hours, location and directions'] },
+  'dentist': { plural: 'dental offices', hook: 'New patients pick a dentist online, and they go with the office that looks modern and easy to book.', perks: ['Online appointment requests', 'Services, insurance and new-patient info', 'Meet-the-team page'] },
+  'daycare': { plural: 'daycares', hook: 'Parents research every detail before trusting someone with their kids. Your website is your first impression.', perks: ['Programs, ages and daily schedule', 'Tour request form', 'Photo gallery and parent testimonials'] },
+  'photographer': { plural: 'photographers', hook: 'Your photos deserve better than a feed that buries them.', perks: ['Full-screen portfolio galleries', 'Packages and booking inquiry form', 'Client proofing and testimonials'] }
+};
+const FALLBACK_INDUSTRY = { plural: 'local businesses', hook: 'Most customers look a business up online before they ever call or walk in.', perks: ['A professional site that works great on phones', 'Shows up when people search for you', 'Easy ways for customers to call, book or order'] };
+function industry(type) {
+  const custom = LS.get('mm_industries', {});
+  return Object.assign({}, DEFAULT_INDUSTRIES[type] || FALLBACK_INDUSTRY, custom[type] || {});
 }
+
+const CHANNELS = {
+  text:      { label: 'Text', open: 'Open Messages' },
+  instagram: { label: 'Instagram', open: 'Open Instagram' },
+  facebook:  { label: 'Facebook', open: 'Open Facebook' },
+  linkedin:  { label: 'LinkedIn', open: 'Open LinkedIn' },
+  email:     { label: 'Email', open: 'Open Mail' },
+  followup:  { label: 'Follow-Up', open: 'Open Messages' }
+};
+
+// Placeholders: {business} {city} {industry} {hook} {perks} {name} {company} {website} {video} {phone} {email} {date}
+const DEFAULT_TEMPLATES = {
+  text:
+`Hi {business}! It's {name} with {company} 👋 {hook}
+
+I build custom websites for local {industry}. Take a look at my work: {website}
+
+Want a free mockup of what yours could look like? (Reply STOP and I won't text again.)`,
+  instagram:
+`Hey {business} 👋 Love what you've got going on in {city}!
+
+{hook}
+
+I'm {name}, and I run {company}. I design custom websites, logos and promo videos for local {industry}.
+
+🎬 See what I do: {video}
+🌐 My work: {website}
+
+I'd love to put together a free homepage mockup for you. No cost, no pressure. Interested?`,
+  facebook:
+`Hi {business}! 👋
+
+I'm {name} with {company}, a creative agency here in the Chicago area. {hook}
+
+We build custom websites, logos and video for {industry}. A site from us would give you:
+{perks}
+
+🎬 60-second look at what we do: {video}
+🌐 Our work: {website}
+
+Can I make you a free homepage mockup? No strings attached.`,
+  linkedin:
+`Hi {business} team,
+
+I'm {name}, founder of {company}, a Chicago-area creative agency. {hook}
+
+We build custom websites, brand identities and marketing video for {industry}. A quick look at our work: {website}
+
+Would you be open to a free homepage concept for {business}? Happy to send it over, no strings attached.
+
+Best,
+{name}`,
+  emailSubject: 'A website idea for {business}',
+  email:
+`Hi {business} team,
+
+My name is {name}, and I run {company}, a creative agency that builds websites, logos and video for local businesses around {city}.
+
+{hook}
+
+Here's what a site from us could do for you:
+{perks}
+
+🎬 Watch a 60-second look at what we do: {video}
+🌐 See our work: {website}
+
+I'd love to make you a free homepage mockup, with no cost and no obligation. Just reply to this email and I'll get started.
+
+Best,
+{name}
+{company}
+{phone}`,
+  followup:
+`Hi {business}, it's {name} from {company} again. Just following up on my message from {date}. The free homepage mockup is still on the table if you're interested. My work: {website}`
+};
+function templates() { return Object.assign({}, DEFAULT_TEMPLATES, LS.get('mm_templates', {})); }
+
+function fill(tpl, lead) {
+  const s = settings(), ind = industry(lead.type), c = contacted()[leadKey(lead)];
+  const vals = {
+    business: lead.name, city: lead.city, industry: ind.plural, hook: ind.hook,
+    perks: (ind.perks || []).filter(Boolean).map(p => '• ' + p).join('\n'),
+    name: s.name, company: s.company, website: s.website, video: s.video,
+    phone: s.phone, email: s.email,
+    date: c ? new Date(c.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'last week'
+  };
+  return tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m))
+    .replace(/^[ \t]*(🎬|🌐)[^\n]*:\s*$/gm, '')   // drop a link line whose link is blank
+    .replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// Email footer (federal CAN-SPAM rules for marketing email): who you are, a mailing address, a way to opt out
+function emailFooter() {
+  const s = settings();
+  return `\n\n—\n${s.company}${s.address ? ' · ' + s.address : ''}\nNot interested? Reply "unsubscribe" and I won't email you again.`;
+}
+
+// ---------- Contacted tracking ----------
+function leadKey(l) { return (l.name + '|' + (l.address || l.city || '')).toLowerCase(); }
+function contacted() { return LS.get('mm_contacted', {}); }
+function markContacted(lead, channel) {
+  const all = contacted();
+  const prev = all[leadKey(lead)];
+  all[leadKey(lead)] = { date: prev && channel === 'followup' ? prev.date : Date.now(), last: Date.now(), channel, name: lead.name, count: (prev ? prev.count || 1 : 0) + 1 };
+  LS.set('mm_contacted', all);
+  updateSentStat();
+}
+function updateSentStat() {
+  const el = document.getElementById('statEmails');
+  if (el) el.textContent = Object.keys(contacted()).length;
+}
+function contactedBadge(l) {
+  const c = contacted()[leadKey(l)];
+  if (!c) return '';
+  const d = new Date(c.last || c.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return `<span class="badge badge-contacted">✓ ${esc(CHANNELS[c.channel]?.label || 'Sent')} · ${esc(d)}</span>`;
+}
+
+// ---------- Outreach sheet ----------
+let currentChannel = 'text';
+
+function openModal(i) {
+  currentBiz = leads[i];
+  const c = contacted()[leadKey(currentBiz)];
+  currentChannel = c ? 'followup' : 'text';
+  document.getElementById('modalBizName').textContent = `${currentBiz.name} · ${currentBiz.city}`;
+  const ind = industry(currentBiz.type);
+  document.getElementById('modalIndustry').textContent = `Using the ${ind.plural} message` + (c ? ` · already contacted ${new Date(c.last || c.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : '');
+  renderChannelTabs();
+  loadChannel();
+  document.getElementById('modalOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderChannelTabs() {
+  document.getElementById('channelTabs').innerHTML = Object.entries(CHANNELS).map(([k, v]) =>
+    `<button class="tab metal ${k === currentChannel ? 'active' : ''}" onclick="switchChannel('${k}')">${v.label}</button>`).join('');
+}
+function switchChannel(k) { currentChannel = k; renderChannelTabs(); loadChannel(); }
+
+function loadChannel() {
+  const t = templates(), l = currentBiz, isEmail = currentChannel === 'email';
+  document.getElementById('subjectWrap').style.display = isEmail ? '' : 'none';
+  if (isEmail) document.getElementById('msgSubject').value = fill(t.emailSubject, l);
+  document.getElementById('msgBody').value = fill(t[currentChannel], l) + (isEmail ? emailFooter() : '');
+  document.getElementById('fancyBtn').style.display = isEmail ? '' : 'none';
+  document.getElementById('previewBtn').style.display = isEmail ? '' : 'none';
+  document.getElementById('shareBtn').style.display = isEmail || currentChannel === 'linkedin' ? 'none' : '';
+  document.getElementById('openBtn').textContent = CHANNELS[currentChannel].open;
+  const hint = document.getElementById('channelHint');
+  const where = {
+    text: l.phone && l.phone !== 'N/A' ? '' : 'No phone number listed for this business.',
+    followup: '',
+    instagram: l.instagram ? '' : "No Instagram listed. Open searches for their page, then paste.",
+    facebook: l.facebook ? '' : 'No Facebook listed. Open searches for their page, then paste.',
+    linkedin: 'Open searches LinkedIn for the business. The message is copied for you to paste.',
+    email: l.email ? '' : 'No email listed. Open Mail will start a blank To: line.'
+  }[currentChannel];
+  const noAddr = isEmail && !settings().address ? ' ⚠️ Add your mailing address in Outreach Studio settings before sending emails.' : '';
+  hint.textContent = (where || '') + noAddr;
+  hint.style.display = hint.textContent ? '' : 'none';
+}
+
+function currentMessage() { return document.getElementById('msgBody').value; }
+
+function flash(btn, text) {
+  const old = btn.dataset.label || btn.textContent;
+  btn.dataset.label = old; btn.textContent = text;
+  setTimeout(() => { btn.textContent = old; }, 1600);
+}
+
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  }
+}
+
+async function copyMessage(btn) { if (await copyText(currentMessage())) flash(btn, '✓ Copied'); }
+
+function digits(p) { return p && p !== 'N/A' ? p.replace(/[^\d+]/g, '') : ''; }
+
+async function openChannel(btn) {
+  const l = currentBiz, msg = currentMessage(), q = encodeURIComponent;
+  const search = (site) => `https://www.google.com/search?q=${q(l.name + ' ' + l.city + ' ' + site)}`;
+  let url;
+  switch (currentChannel) {
+    case 'text': case 'followup':
+      url = `sms:${digits(l.phone)}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? '&' : '?'}body=${q(msg)}`; break;
+    case 'email':
+      url = `mailto:${l.email || ''}?subject=${q(document.getElementById('msgSubject').value)}&body=${q(msg)}`; break;
+    case 'instagram':
+      await copyText(msg);
+      url = l.instagram ? (/^https?:/i.test(l.instagram) ? l.instagram : `https://www.instagram.com/${l.instagram.replace(/^@/, '')}`) : search('instagram'); break;
+    case 'facebook':
+      await copyText(msg);
+      url = l.facebook ? (/^https?:/i.test(l.facebook) ? l.facebook : `https://www.facebook.com/${l.facebook}`) : `https://www.facebook.com/search/pages/?q=${q(l.name + ' ' + l.city)}`; break;
+    case 'linkedin':
+      await copyText(msg);
+      url = `https://www.linkedin.com/search/results/companies/?keywords=${q(l.name)}`; break;
+  }
+  if (['instagram', 'facebook', 'linkedin'].includes(currentChannel)) flash(btn, '✓ Copied, paste it in');
+  if (url.startsWith('http')) window.open(url, '_blank', 'noopener'); else location.href = url;
+}
+
+// Share sheet: the GIF (or clip) plus the message, straight into Messages, Instagram, etc.
+async function shareWithGif(btn) {
+  const m = MEDIA[settings().media] || MEDIA.small, msg = currentMessage();
+  try {
+    const blob = await (await fetch(m.file)).blob();
+    const file = new File([blob], m.name, { type: m.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await copyText(msg);   // some apps drop the text, so it's on the clipboard too
+      await navigator.share({ files: [file], text: msg });
+      return;
+    }
+    throw new Error('no-share');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;   // they closed the share sheet
+    await copyText(msg);
+    const a = document.createElement('a'); a.href = m.file; a.download = m.name; a.click();
+    flash(btn, '✓ Text copied + GIF saved');
+  }
+}
+
+// Fancy email: branded HTML with the GIF, buttons and footer, copied to paste into Mail or Gmail
+function fancyEmailHTML() {
+  const s = settings(), o = location.origin;
+  const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#8d6b36">$1</a>');
+  const body = currentMessage().split(/\n—\n/)[0]
+    .split('\n').filter(line => !/^(🎬|🌐)/.test(line.trim())).join('\n').replace(/\n{3,}/g, '\n\n').trim();   // links become buttons below
+  const btn = (href, label) => href ? `<a href="${esc(href)}" style="display:inline-block;margin:6px 6px 0 0;padding:12px 22px;background:linear-gradient(180deg,#f6e6bd,#c9a361 55%,#a07c42);color:#3a2a14;font-family:Georgia,serif;font-weight:bold;font-size:15px;letter-spacing:.5px;text-decoration:none;border-radius:4px;border:1px solid #8f6c35">${label}</a>` : '';
+  return `<div style="background:#f3ead8;padding:18px 0;font-family:Georgia,'Times New Roman',serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#fffdf8;border:1px solid #d9c49a;border-top:4px solid #c9a361">
+<tr><td style="padding:22px 26px 8px;text-align:center"><img src="${o}/icons/logo.png" width="120" alt="${esc(s.company)}" style="width:120px;height:auto;border-radius:6px"></td></tr>
+<tr><td style="padding:6px 26px 0"><a href="${esc(s.video || s.website)}"><img src="${o}/media/jet-sharp.gif" width="548" alt="${esc(s.company)}" style="width:100%;max-width:548px;height:auto;border-radius:6px;display:block"></a></td></tr>
+<tr><td style="padding:20px 26px 6px;color:#4a3416;font-size:16px;line-height:1.6">${linkify(body).replace(/\n/g, '<br>')}</td></tr>
+<tr><td style="padding:6px 26px 22px">${btn(s.video, '▶ Watch the 60-sec video')}${btn(s.website, 'See our work')}</td></tr>
+<tr><td style="padding:14px 26px 20px;border-top:1px solid #eadcc0;color:#8d6b36;font-size:12px;line-height:1.5;text-align:center">${esc(s.company)}${s.address ? ' · ' + esc(s.address) : ''}<br>Not interested? Reply "unsubscribe" and I won't email you again.</td></tr>
+</table></div>`;
+}
+
+async function copyFancyEmail(btn) {
+  if (!settings().address) { alert('Add your mailing address in Outreach Studio settings first. Marketing emails need one by law (CAN-SPAM).'); return; }
+  const html = fancyEmailHTML();
+  try {
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], { type: 'text/html' }),
+      'text/plain': new Blob([currentMessage()], { type: 'text/plain' })
+    })]);
+    flash(btn, '✓ Copied, paste into your email');
+  } catch (e) {
+    // fallback: select the rendered email so it can be copied by hand
+    const w = window.open('', '_blank');
+    if (w) { w.document.write(`<title>Copy this email</title><p style="font-family:sans-serif">Select all and copy, then paste into your email:</p>${html}`); w.document.close(); }
+  }
+}
+
+function previewFancyEmail() {
+  const w = window.open('', '_blank');
+  if (w) { w.document.write(`<title>Email preview</title>${fancyEmailHTML()}`); w.document.close(); }
+}
+
+function markSent() {
+  markContacted(currentBiz, currentChannel);
+  closeModal();
+  renderResults();
+}
+
+// ---------- Studio (settings + template editor) ----------
+function openStudio() {
+  const s = settings();
+  ['name', 'company', 'phone', 'email', 'website', 'video', 'address'].forEach(k => document.getElementById('st_' + k).value = s[k] || '');
+  document.getElementById('st_media').value = s.media;
+  document.getElementById('st_channel').value = 'text';
+  document.getElementById('st_industry').innerHTML = Object.keys(DEFAULT_INDUSTRIES).map(k => `<option value="${esc(k)}">${esc(DEFAULT_INDUSTRIES[k].plural.replace(/^\w/, c => c.toUpperCase()))}</option>`).join('');
+  studioLoadTemplate(); studioLoadIndustry();
+  document.getElementById('studioCount').textContent = Object.keys(contacted()).length;
+  document.getElementById('studioOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeStudio() { document.getElementById('studioOverlay').classList.remove('active'); document.body.style.overflow = ''; }
+
+function saveSettings(btn) {
+  const s = {};
+  ['name', 'company', 'phone', 'email', 'website', 'video', 'address'].forEach(k => s[k] = document.getElementById('st_' + k).value.trim());
+  s.media = document.getElementById('st_media').value;
+  LS.set('mm_settings', s);
+  flash(btn, '✓ Saved');
+}
+
+function studioLoadTemplate() {
+  const ch = document.getElementById('st_channel').value, t = templates();
+  document.getElementById('st_subjectWrap').style.display = ch === 'email' ? '' : 'none';
+  document.getElementById('st_subject').value = t.emailSubject;
+  document.getElementById('st_template').value = t[ch];
+  studioPreview();
+}
+function saveTemplate(btn) {
+  const ch = document.getElementById('st_channel').value, custom = LS.get('mm_templates', {});
+  custom[ch] = document.getElementById('st_template').value;
+  if (ch === 'email') custom.emailSubject = document.getElementById('st_subject').value;
+  LS.set('mm_templates', custom); flash(btn, '✓ Saved'); studioPreview();
+}
+function resetTemplate(btn) {
+  const ch = document.getElementById('st_channel').value, custom = LS.get('mm_templates', {});
+  delete custom[ch]; if (ch === 'email') delete custom.emailSubject;
+  LS.set('mm_templates', custom); studioLoadTemplate(); flash(btn, '✓ Reset');
+}
+
+function studioLoadIndustry() {
+  const ind = industry(document.getElementById('st_industry').value);
+  document.getElementById('st_hook').value = ind.hook;
+  document.getElementById('st_perks').value = (ind.perks || []).join('\n');
+  studioPreview();
+}
+function saveIndustry(btn) {
+  const k = document.getElementById('st_industry').value, custom = LS.get('mm_industries', {});
+  custom[k] = { hook: document.getElementById('st_hook').value.trim(), perks: document.getElementById('st_perks').value.split('\n').map(x => x.trim()).filter(Boolean) };
+  LS.set('mm_industries', custom); flash(btn, '✓ Saved'); studioPreview();
+}
+function resetIndustry(btn) {
+  const k = document.getElementById('st_industry').value, custom = LS.get('mm_industries', {});
+  delete custom[k]; LS.set('mm_industries', custom); studioLoadIndustry(); flash(btn, '✓ Reset');
+}
+
+function studioPreview() {
+  const ch = document.getElementById('st_channel').value, type = document.getElementById('st_industry').value;
+  const sample = { name: "Tony's " + (DEFAULT_INDUSTRIES[type]?.plural || 'Shop').replace(/s$/, '').replace(/^\w/, c => c.toUpperCase()), city: 'Lombard', type, address: '' };
+  let out = fill(document.getElementById('st_template').value, sample);
+  if (ch === 'email') out = 'Subject: ' + fill(document.getElementById('st_subject').value, sample) + '\n\n' + out + emailFooter();
+  document.getElementById('st_preview').textContent = out;
+}
+
+function clearContacted(btn) {
+  if (!confirm('Clear your whole "contacted" list on this device? This cannot be undone.')) return;
+  LS.set('mm_contacted', {}); updateSentStat(); document.getElementById('studioCount').textContent = '0'; renderResults && leads.length && renderResults(); flash(btn, '✓ Cleared');
+}
+
+document.getElementById('studioOverlay').addEventListener('click', e => { if (e.target.id === 'studioOverlay') closeStudio(); });
+updateSentStat();
 
 document.getElementById('modalOverlay').addEventListener('click', e => {
   if (e.target === document.getElementById('modalOverlay')) closeModal();
